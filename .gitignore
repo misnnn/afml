@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+
+# Market Data, Logs & Model Artifacts
+data/
+artifacts/
+*.parquet
+*.joblib
+*.log
+*.jsonl
+
+# Jupyter & IDE
+.ipynb_checkpoints/
+.vscode/
+.idea/

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "afml"
+version = "0.1.0"
+description = "Financial Machine Learning & Execution Framework strictly following Marcos López de Prado (AFML)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "polars>=1.0.0",
+    "numpy>=1.26.0",
+    "scipy>=1.12.0",
+    "numba>=0.59.0",
+    "statsmodels>=0.14.0",
+    "scikit-learn>=1.4.0",
+    "lightgbm>=4.3.0",
+    "xgboost>=2.0.0",
+    "catboost>=1.2.0",
+    "optuna>=3.6.0",
+    "aiohttp>=3.9.0",
+    "orjson>=3.10.0",
+    "pybit>=5.7.0",
+    "python-dotenv>=1.0.0",
+    "joblib>=1.4.0",
+    "matplotlib>=3.8.0",
+    "rich>=13.7.0",
+    "tqdm>=4.66.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
