@@ -16,15 +16,15 @@ The trading engine (`scripts/run_bot.py`) runs locally in the console, logs even
    - **Fixed-Window Fractional Differentiation (FFD):** Standard integer differencing (`d = 1`) makes a series stationary, but completely wipes out long-term price memory. Using fast FFT convolution (`fftconvolve`), `stationarize()` finds the minimum fractional order d ∈ (0, 1) at which the series passes both **ADF** and **KPSS** tests while preserving trend memory.
    - **Order Flow Features:** Close Location Value (`CLV`), Order Flow Imbalance (`OFI_25`), Volume-Synchronized Probability of Informed Trading (`VPIN_25`), Trade Intensity (`TI`), Log Average Trade Size (`log_ATS`), Parkinson volatility, and Kaufman's efficiency ratio.
 3. **CUSUM Filter & Triple-Barrier Labeling (`src/afml/labeling.py` - Chapters 2, 3, and 4):**
-   - **Symmetric CUSUM Filter:** A Numba-accelerated event filter that detects structural breaks whenever cumulative log-price deviations exceed a dynamic threshold \(h \cdot \sigma_t\).
-   - **Primary Model (`generate_primary_signals`):** Determines only the trade direction \(\text{side} \in \{-1, +1\}\) based on fast/slow EMA alignment and OFI.
+   - **Symmetric CUSUM Filter:** A Numba-accelerated event filter that detects structural breaks whenever cumulative log-price deviations exceed a dynamic threshold $h \cdot \sigma_t$.
+   - **Primary Model (`generate_primary_signals`):** Determines only the trade direction $\text{side} \in \{-1, +1\}$ based on fast/slow EMA alignment and OFI.
    - **Triple-Barrier Method (`triple_barrier`):** Simulates a realistic pullback limit entry within a `fill_window` of bars, sets Take-Profit (2.5σ), Stop-Loss (2.0σ), and vertical time barriers, and assigns a binary **Meta-Labeling** target (`meta_label = 1` if net trade return after fees is positive).
    - **Sample Uniqueness Weights (`calc_sample_weights`):** Builds a matrix of concurrent trades over time and weights each sample inversely to its number of overlaps so gradient boosting doesn't overfit on duplicate intervals.
 4. **Leak-Free Cross-Validation & Meta-Ensemble (`src/afml/models.py` - Chapters 3.6, 6, and 7):**
    `PurgedEmbargoSplit` removes all training samples whose `[t, t1]` barriers overlap with the test fold (**Purging**) and adds a protective buffer after the test set (**Embargo**). Hyperparameters are tuned via Optuna, and probabilities from `LightGBM + XGBoost + CatBoost` classifiers are blended by minimizing weighted Log-Loss.
 5. **Bet Sizing & Overfitting Diagnostics (`src/afml/bet_sizing.py`, `src/afml/validation.py` - Chapters 10, 11, 12, and 14):**
-   - **Probability-Based Bet Sizing:** Converts the calibrated probability of success \(p \in [0, 1]\) into a discretized bet size multiplier \(m = 2\Phi\left(\frac{p - 0.5}{\sqrt{p(1-p)}}\right) - 1\), layered on top of a volatility-based risk limit (`RiskManager`).
-   - **CPCV, PBO & DSR:** Reconstructs \(\phi = \binom{N-1}{k-1}\) complete OOS equity trajectories via **Combinatorial Purged Cross-Validation**, estimating the **Probability of Backtest Overfitting (PBO)** and **Deflated Sharpe Ratio (DSR)** adjusted for non-normality and multiple testing.
+   - **Probability-Based Bet Sizing:** Converts the calibrated probability of success $p \in [0, 1]$ into a discretized bet size multiplier $m = 2\Phi\left(\frac{p - 0.5}{\sqrt{p(1-p)}}\right) - 1$, layered on top of a volatility-based risk limit (`RiskManager`).
+   - **CPCV, PBO & DSR:** Reconstructs $\phi = \binom{N-1}{k-1}$ complete OOS equity trajectories via **Combinatorial Purged Cross-Validation**, estimating the **Probability of Backtest Overfitting (PBO)** and **Deflated Sharpe Ratio (DSR)** adjusted for non-normality and multiple testing.
 
 ---
 
